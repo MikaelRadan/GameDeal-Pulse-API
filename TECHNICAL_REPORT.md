@@ -106,11 +106,11 @@ Floor 2 persists structured hardware entities and chronological observations in 
 
 - **`HardwareProduct`:** Stores product metadata (`name`, `brand_slug`, `category`, `specs`), `normal_price_usd`, and `current_price_usd`, supporting full REST lifecycle (`POST`, `GET`, `PATCH /price`, `DELETE`).
 - **`PriceHistory`:** Maintains dated USD price snapshots (`recorded_date`, `price_usd`, `source`) seeded from both curated 5-brand peripherals and real historical **Kaggle GPU** datasets, and updated whenever prices change.
-- **`WatchlistItem`:** Links a tracked `product_id` to a user-defined `target_price_usd` and optional `note`. Alert status is computed deterministically on read:
+- **`WatchlistItem`:** Links a tracked `product_id` to a user-defined `target_price_usd` and optional `note`. Alert status (`alert_triggered`) is computed deterministically on read in canonical USD:
 
-```math
-\text{alert\_triggered} = \mathbb{I}\big(\text{current\_price\_usd} \le \text{target\_price\_usd}\big)
-```
+$$
+\text{AlertTriggered} = \mathbb{I}\big(P_{\text{current}} \le P_{\text{target}}\big)
+$$
 
 Comparing in canonical USD prevents false alert flips caused by short-term exchange-rate fluctuations.
 
@@ -124,7 +124,9 @@ The forecasting endpoint (`GET /products/{id}/predict`) predicts future daily ha
 
 Each historical observation $(d_i, y_i)$ is sorted strictly by `recorded_date` and converted into a continuous day index relative to the first recorded observation:
 
-$$t_i = (d_i - d_0).\text{days}$$
+$$
+t_i = (d_i - d_0).\text{days}
+$$
 
 Random train/test shuffling is deliberately avoided because time-series observations are autocorrelated—shuffling leaks future price trajectories into training folds and artificially inflates accuracy. Instead, the series is partitioned strictly chronologically (earliest segment for training, most recent tail for out-of-sample holdout evaluation).
 
@@ -132,14 +134,14 @@ Random train/test shuffling is deliberately avoided because time-series observat
 
 Two interpretable parametric regression families are trained and compared on every request:
 
-1. **Linear Regression (`linear` — Default):** Captures steady directional trend without oscillating wildly at the horizon boundary:
-   $$\hat{y}(t) = \beta_0 + \beta_1 t$$
-2. **Degree-2 Polynomial Regression (`polynomial_deg2`):** Captures mild curvature (accelerating drops or post-launch price stabilization):
-   $$\hat{y}(t) = \beta_0 + \beta_1 t + \beta_2 t^2$$
+1. **Linear Regression (`linear` — Default):** Captures steady directional trend without oscillating wildly at the horizon boundary: $\hat{y}(t) = \beta_0 + \beta_1 t$.
+2. **Degree-2 Polynomial Regression (`polynomial_deg2`):** Captures mild curvature (accelerating drops or post-launch price stabilization): $\hat{y}(t) = \beta_0 + \beta_1 t + \beta_2 t^2$.
 
 Both models are benchmarked side-by-side on the chronological holdout window using three standard regression error metrics:
 
-$$\text{MAE} = \frac{1}{n}\sum_{i=1}^{n} |y_i - \hat{y}_i|, \qquad \text{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n} (y_i - \hat{y}_i)^2}, \qquad R^2 = 1 - \frac{\sum_{i=1}^{n}(y_i - \hat{y}_i)^2}{\sum_{i=1}^{n}(y_i - \bar{y})^2}$$
+$$
+\text{MAE} = \frac{1}{n}\sum_{i=1}^{n} |y_i - \hat{y}_i|, \qquad \text{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n} (y_i - \hat{y}_i)^2}, \qquad R^2 = 1 - \frac{\sum_{i=1}^{n}(y_i - \hat{y}_i)^2}{\sum_{i=1}^{n}(y_i - \bar{y})^2}
+$$
 
 - **Explicit Mode Control:** Callers can request `model=linear`, `model=polynomial_deg2`, or `model=auto` (which selects whichever candidate achieved the lower holdout `RMSE`).
 - **Non-Negative Price Guardrail:** Forecasted USD points are clamped cleanly above zero so steep downward trends never produce economically impossible negative prices.
