@@ -108,7 +108,9 @@ Floor 2 persists structured hardware entities and chronological observations in 
 - **`PriceHistory`:** Maintains dated USD price snapshots (`recorded_date`, `price_usd`, `source`) seeded from both curated 5-brand peripherals and real historical **Kaggle GPU** datasets, and updated whenever prices change.
 - **`WatchlistItem`:** Links a tracked `product_id` to a user-defined `target_price_usd` and optional `note`. Alert status is computed deterministically on read:
 
-$$\text{alert\_triggered} = \mathbb{I}\big(\text{current\_price\_usd} \le \text{target\_price\_usd}\big)$$
+```math
+\text{alert\_triggered} = \mathbb{I}\big(\text{current\_price\_usd} \le \text{target\_price\_usd}\big)
+```
 
 Comparing in canonical USD prevents false alert flips caused by short-term exchange-rate fluctuations.
 
