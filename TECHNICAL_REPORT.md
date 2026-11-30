@@ -194,5 +194,5 @@ Additional engineering trade-offs documented transparently:
 
 <div align="center">
   <img src="app/static/assets/MR_logo_clean.png" alt="MR Logo" width="52" />
-  <p>Technical Documentation by <strong><a href="https://github.com/MikaelRadan">Amir Hossein Pourramzan</a></strong></p>
+  <p>Technical Documentation by <strong><a href="https://github.com/MikaelRadan">Mikael Radan</a></strong></p>
 </div>
