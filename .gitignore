@@ -1,0 +1,20 @@
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Python cache & test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Environment secrets & local SQLite journals
+.env
+*.db-journal
+
+# IDE & Windows/macOS system files
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini

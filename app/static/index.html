@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MR RigRadar — Game &amp; Hardware Price Intelligence</title>
+  <link rel="icon" type="image/x-icon" href="/static/assets/app_icon.ico" />
+  <!-- Load Chart.js from CDN for interactive Phase-3 ML price forecasting charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar: Brand Identity, Main Tabs, and Live 3-Currency Switcher -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img class="brand-logo-img" src="/static/assets/app_icon.ico" alt="MR Brand Logo" />
+        <div>
+          <h1>MR RigRadar</h1>
+          <p class="subtitle">5 PC Stores &bull; 5 Hardware Brands &bull; ML Forecasting</p>
+        </div>
+      </div>
+
+      <nav class="main-tabs" aria-label="Primary Sections">
+        <button class="tab-btn active" data-tab="deals">Floor 1: Game Deals</button>
+        <button class="tab-btn" data-tab="hardware">Floor 2: Hardware &amp; ML</button>
+        <button class="tab-btn" data-tab="watchlist">
+          Watchlist <span id="alert-badge" class="badge hidden">0</span>
+        </button>
+      </nav>
+
+      <div class="header-controls">
+        <!-- Live USD / EUR / IRR Currency Switcher -->
+        <div class="currency-switcher" role="group" aria-label="Currency Switcher">
+          <button class="curr-btn active" data-currency="USD">USD $</button>
+          <button class="curr-btn" data-currency="EUR">EUR &euro;</button>
+          <button class="curr-btn" data-currency="IRR">IRR &#65020;</button>
+        </div>
+        <a class="docs-link" href="/docs" target="_blank" rel="noopener">API Docs</a>
+      </div>
+    </div>
+
+    <!-- Live Exchange Rate Status Strip -->
+    <div class="rate-strip">
+      <span id="rate-status">Loading live exchange rates...</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== FLOOR 1: LIVE PC GAME DEALS ==================== -->
+    <section id="tab-deals" class="tab-panel active">
+      <div class="panel-header">
+        <div>
+          <h2>Floor 1 &mdash; Live PC Game Deals</h2>
+          <p class="muted">Real-time discounts aggregated from CheapShark across 5 storefronts.</p>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="pill-group" id="store-pills">
+          <button class="pill active" data-store="">All 5 Stores</button>
+          <button class="pill" data-store="steam">Steam</button>
+          <button class="pill" data-store="epic">Epic Games</button>
+          <button class="pill" data-store="gog">GOG</button>
+          <button class="pill" data-store="humble">Humble</button>
+          <button class="pill" data-store="fanatical">Fanatical</button>
+        </div>
+
+        <div class="input-group">
+          <input type="text" id="deal-search" placeholder="Search game title..." />
+          <input type="number" id="deal-max-price" placeholder="Max USD" min="0" step="1" />
+          <select id="deal-sort">
+            <option value="DealRating">Sort: Deal Rating</option>
+            <option value="Savings">Sort: Biggest Discount</option>
+            <option value="Price">Sort: Lowest Price</option>
+            <option value="Metacritic">Sort: Metacritic</option>
+            <option value="Title">Sort: Title A-Z</option>
+          </select>
+          <button id="deal-refresh" class="btn primary">Apply</button>
+        </div>
+      </div>
+
+      <div id="deals-status" class="status-line"></div>
+      <div id="deals-grid" class="card-grid"></div>
+    </section>
+
+    <!-- ==================== FLOOR 2: HARDWARE CATALOG & ML ==================== -->
+    <section id="tab-hardware" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Floor 2 &mdash; Gaming Hardware Catalog &amp; ML Forecast</h2>
+          <p class="muted">
+            Tracked peripherals &amp; real Kaggle GPU histories. Click <strong>ML Forecast</strong> on any item to inspect 7-day regression predictions.
+          </p>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="pill-group" id="brand-pills">
+          <button class="pill active" data-brand="">All Brands + Kaggle GPUs</button>
+          <button class="pill" data-brand="asus_rog">ASUS ROG</button>
+          <button class="pill" data-brand="razer">Razer</button>
+          <button class="pill" data-brand="logitech_g">Logitech G</button>
+          <button class="pill" data-brand="steelseries">SteelSeries</button>
+          <button class="pill" data-brand="corsair">Corsair</button>
+        </div>
+
+        <div class="input-group">
+          <input type="text" id="hw-search" placeholder="Search hardware..." />
+          <select id="hw-category">
+            <option value="">All Categories</option>
+            <option value="GPU">GPU</option>
+            <option value="Mouse">Mouse</option>
+            <option value="Keyboard">Keyboard</option>
+            <option value="Headset">Headset</option>
+            <option value="Monitor">Monitor</option>
+            <option value="Memory">Memory</option>
+          </select>
+          <select id="hw-sort">
+            <option value="discount">Sort: Biggest Discount</option>
+            <option value="price_asc">Sort: Price Low-High</option>
+            <option value="price_desc">Sort: Price High-Low</option>
+            <option value="name">Sort: Name A-Z</option>
+          </select>
+          <button id="hw-refresh" class="btn primary">Apply</button>
+        </div>
+      </div>
+
+      <div id="hw-status" class="status-line"></div>
+      <div id="hw-grid" class="card-grid"></div>
+    </section>
+
+    <!-- ==================== WATCHLIST & PRICE-DROP ALERTS ==================== -->
+    <section id="tab-watchlist" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Watchlist &amp; Price-Drop Alerts</h2>
+          <p class="muted">Set target prices in USD and track triggered drops in your chosen currency.</p>
+        </div>
+        <label class="toggle-label">
+          <input type="checkbox" id="watchlist-alerts-only" />
+          <span>Show triggered alerts only</span>
+        </label>
+      </div>
+
+      <!-- Quick Add Alert Form -->
+      <form id="watchlist-form" class="watchlist-form">
+        <select id="wl-product-select" required>
+          <option value="">Select hardware product...</option>
+        </select>
+        <input type="number" id="wl-target-usd" placeholder="Target Price (USD)" min="1" step="0.01" required />
+        <input type="text" id="wl-note" placeholder="Optional note (e.g. Black Friday target)" maxlength="200" />
+        <button type="submit" class="btn primary">+ Add Alert</button>
+      </form>
+
+      <div id="watchlist-status" class="status-line"></div>
+      <div id="watchlist-list" class="watchlist-list"></div>
+    </section>
+  </main>
+
+  <!-- ==================== ML PRICE PREDICTION MODAL (CHART.JS) ==================== -->
+  <div id="predict-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-title">ML Price Forecast</h3>
+          <p id="modal-subtitle" class="muted"></p>
+        </div>
+        <button id="modal-close" class="icon-btn" aria-label="Close forecast modal">&times;</button>
+      </div>
+
+      <div class="modal-controls">
+        <label>
+          Model:
+          <select id="predict-model">
+            <option value="linear">Linear Regression (Default)</option>
+            <option value="polynomial_deg2">Polynomial (deg=2)</option>
+            <option value="auto">Auto (Lowest Test RMSE)</option>
+          </select>
+        </label>
+        <label>
+          Horizon:
+          <select id="predict-horizon">
+            <option value="7" selected>7 Days</option>
+            <option value="14">14 Days</option>
+            <option value="30">30 Days</option>
+          </select>
+        </label>
+        <button id="predict-reload" class="btn primary">Re-run Model</button>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="kpi-grid" id="predict-kpis"></div>
+
+      <!-- Interactive Chart.js Canvas -->
+      <div class="chart-wrapper">
+        <canvas id="forecast-chart"></canvas>
+      </div>
+
+      <!-- Model Evaluation Metrics & Domain Note -->
+      <div id="predict-metrics-box" class="metrics-box"></div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
