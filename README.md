@@ -1,27 +1,21 @@
-<div align="center">
-  <img src="app/static/assets/MR_logo_clean.jpg" alt="MR RigRadar Logo" width="105"/>
-  <h1>🎯 MR RigRadar — PC Game Deal &amp; Hardware Price Intelligence</h1>
-  <p>
-    <strong>Full-Stack FastAPI + SQLite Platform Combining Live 5-Store PC Game Deal Aggregation, 5-Brand Gaming Hardware &amp; Kaggle GPU Tracking, Leakage-Free ML Price Forecasting, a Live 3-Currency FX Engine (USD / EUR / IRR), and an Interactive Dark Gaming Dashboard</strong>
-  </p>
+<p align="center">
+  <img src="app/static/assets/MR_logo_clean.png" alt="MR RigRadar Logo" width="90" />
+</p>
 
-  <p>
-    <img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"/>
-    <img src="https://img.shields.io/badge/FastAPI-Backend%20API-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI"/>
-    <img src="https://img.shields.io/badge/SQLAlchemy-SQLite-CC2927?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite"/>
-    <img src="https://img.shields.io/badge/Scikit--Learn-ML%20Forecasting-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white" alt="Scikit-Learn"/>
-    <img src="https://img.shields.io/badge/Chart.js-Interactive%20UI-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white" alt="Chart.js"/>
-    <img src="https://img.shields.io/badge/Pytest-5%2F5%20Passing-10B981?style=for-the-badge&logo=pytest&logoColor=white" alt="Pytest"/>
-  </p>
+# 🎯 MR RigRadar — PC Game Deal & Hardware Price Intelligence
 
-  <p>
-    <a href="YOUR_LIVE_APP_URL/ui"><strong>🚀 Launch Live Web Dashboard</strong></a>
-    &nbsp;•&nbsp;
-    <a href="YOUR_LIVE_APP_URL/docs"><strong>📘 Interactive Swagger API Docs</strong></a>
-    &nbsp;•&nbsp;
-    <a href="TECHNICAL_REPORT.md"><strong>📄 Full Engineering &amp; Technical Report</strong></a>
-  </p>
-</div>
+**Full-stack FastAPI + SQLite platform combining live 5-store PC game deal aggregation, 5-brand gaming hardware & Kaggle GPU tracking, leakage-free ML price forecasting, a live 3-currency FX engine (USD / EUR / IRR), and an interactive dark gaming dashboard.**
+
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-REST%20%2B%20UI-009688?style=flat&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLAlchemy-SQLite-CC2927?style=flat&logo=sqlite&logoColor=white)](https://www.sqlalchemy.org/)
+[![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-ML%20Forecast-F7931E?style=flat&logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
+[![Chart.js](https://img.shields.io/badge/Chart.js-Interactive-FF6384?style=flat&logo=chartdotjs&logoColor=white)](https://www.chartjs.org/)
+[![Pytest](https://img.shields.io/badge/Pytest-5%2F5%20Passing-10B981?style=flat&logo=pytest&logoColor=white)](tests/test_api.py)
+
+🚀 **Live Web Dashboard:** [MR RigRadar — Interactive Platform (`/ui`)](YOUR_LIVE_APP_URL/ui)  
+📘 **Interactive API Docs:** [Swagger UI Documentation (`/docs`)](YOUR_LIVE_APP_URL/docs)  
+📄 **Deep-Dive Documentation:** [Engineering & Technical Report (`TECHNICAL_REPORT.md`)](TECHNICAL_REPORT.md)
 
 ---
 
@@ -47,14 +41,14 @@ Served directly by FastAPI with zero frontend build tooling required, the **MR R
 Filter live discounts across all 5 PC storefronts, search by title, cap maximum USD price, sort by Deal Rating / Savings / Price / Metacritic, and toggle instantaneously between **`USD $`**, **`EUR €`**, and **`IRR ﷼`**.
 
 <p align="center">
-  <img src="app/static/assets/preview_deals.jpg" alt="MR RigRadar — Floor 1 Live PC Game Deals" width="95%"/>
+  <img src="app/static/assets/preview_deals.png" alt="MR RigRadar — Floor 1 Live PC Game Deals" width="95%"/>
 </p>
 
 ### 🖥️ Floor 2 — Gaming Hardware Catalog (5 Brands + Kaggle GPUs)
 Browse tracked peripherals and real Kaggle GPU entries by brand or category (`GPU`, `Mouse`, `Keyboard`, `Headset`, `Monitor`, `Memory`) with discount badges and one-click access to ML forecasting or watchlist tracking.
 
 <p align="center">
-  <img src="app/static/assets/preview_hardware.jpg" alt="MR RigRadar — Floor 2 Gaming Hardware Catalog" width="95%"/>
+  <img src="app/static/assets/preview_hardware.png" alt="MR RigRadar — Floor 2 Gaming Hardware Catalog" width="95%"/>
 </p>
 
 ### 📈 Interactive ML Price Forecast Modal (`Chart.js`)
@@ -68,7 +62,7 @@ Compare historical actual prices against dashed future regression forecasts (`Li
 One-click `+ Watch` pre-fills any hardware item into the target-price form, highlights instant **`TARGET HIT`** triggers, supports `Show triggered alerts only`, and persists state cleanly in SQLite.
 
 <p align="center">
-  <img src="app/static/assets/preview_watchlist.jpg" alt="MR RigRadar — Watchlist & Price-Drop Alerts" width="95%"/>
+  <img src="app/static/assets/preview_watchlist.png" alt="MR RigRadar — Watchlist & Price-Drop Alerts" width="95%"/>
 </p>
 
 ---
@@ -131,7 +125,7 @@ Full interactive schemas and live try-it-out controls are exposed at **`/docs`**
 ## 🗂️ Repository Structure
 
 ```text
-MR-RigRadar/
+GameDeal-Pulse-API/
 ├── app/
 │   ├── main.py                            # FastAPI entry point, lifespan DB boot, static mount & routers
 │   ├── database.py                        # SQLAlchemy engine, SessionLocal & Base declaration
@@ -145,11 +139,11 @@ MR-RigRadar/
 │       ├── app.js                         # Frontend state, currency engine & Chart.js rendering
 │       └── assets/
 │           ├── app_icon.ico               # Transparent MR brand icon & browser favicon
-│           ├── MR_logo_clean.jpg          # High-resolution MR branding crest
-│           ├── preview_deals.jpg          # UI preview: Floor 1 live game deals
-│           ├── preview_hardware.jpg       # UI preview: Floor 2 hardware catalog
+│           ├── MR_logo_clean.png          # High-resolution MR branding crest
+│           ├── preview_deals.png          # UI preview: Floor 1 live game deals
+│           ├── preview_hardware.png       # UI preview: Floor 2 hardware catalog
 │           ├── preview_ml_forecast.png    # UI preview: Chart.js ML forecast modal
-│           └── preview_watchlist.jpg      # UI preview: Watchlist & price-drop alerts
+│           └── preview_watchlist.png      # UI preview: Watchlist & price-drop alerts
 ├── data/
 │   └── gamedeal.db                        # SQLite database seeded with 5 brands + Kaggle GPU histories
 ├── notebooks/                             # Data exploration & ML prototyping notebooks
@@ -167,9 +161,8 @@ MR-RigRadar/
 
 1. **Clone the repository:**
 ```bash
-git clone https://github.com/MikaelRadan/GameDeal-Pulse-API.git
+git clone [https://github.com/MikaelRadan/GameDeal-Pulse-API.git](https://github.com/MikaelRadan/GameDeal-Pulse-API.git)
 cd GameDeal-Pulse-API
-cd MR-RigRadar
 ```
 
 2. **Create and activate a virtual environment:**
@@ -201,6 +194,6 @@ python -m pytest -v
 ---
 
 <div align="center">
-  <img src="app/static/assets/MR_logo_clean.jpg" alt="MR Logo" width="52" />
+  <img src="app/static/assets/MR_logo_clean.png" alt="MR Logo" width="52" />
   <p>Engineered by <strong><a href="https://github.com/MikaelRadan">Mikael Radan</a></strong></p>
 </div>
