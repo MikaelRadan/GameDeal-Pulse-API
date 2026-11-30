@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="app/static/assets/MR_logo_clean.jpg" alt="MR Logo" width="85" />
+  <img src="app/static/assets/MR_logo_clean.png" alt="MR Logo" width="85" />
 </p>
 
 # 📄 Technical Report — MR RigRadar
@@ -37,26 +37,40 @@ PC gamers and hardware buyers navigate two fragmented pricing ecosystems simulta
 The backend enforces strict separation of concerns across five modular layers: **Routing (`routers/`)**, **Validation (`schemas/`)**, **Domain Services (`services/`)**, **Persistence (`models/` + `database.py`)**, and **Presentation (`static/`)**.
 
 ```text
-MR-RigRadar/
+GameDeal-Pulse-API/
 ├── app/
-│   ├── main.py                      # FastAPI lifespan bootstrap, static file mount & router wiring
-│   ├── database.py                  # SQLAlchemy engine, session factory & get_db() dependency
+│   ├── main.py                            # FastAPI lifespan bootstrap, static file mount & router wiring
+│   ├── database.py                        # SQLAlchemy engine, session factory & get_db() dependency
 │   ├── models/
-│   │   └── hardware.py              # HardwareProduct, PriceHistory & WatchlistItem ORM tables
+│   │   └── hardware.py                    # HardwareProduct, PriceHistory & WatchlistItem ORM tables
 │   ├── routers/
-│   │   ├── stores.py                # Floor 1: 5 PC Storefronts & live CheapShark deal queries
-│   │   ├── hardware.py              # Floor 2: Hardware CRUD + price update & history logging
-│   │   ├── watchlist.py             # Target-price alert lifecycle & alerts_only filtering
-│   │   ├── predict.py               # Phase 3: ML forecasting endpoint (/products/{id}/predict)
-│   │   └── currency.py              # Phase 4: Live FX rates endpoint (/currency/rates)
-│   ├── schemas/                     # Pydantic v2 input/output contracts & validation rules
-│   ├── services/                    # CheapShark httpx client, ML engine & TTL FX currency service
-│   └── static/                      # Phase 5: Dark gaming UI (index.html, styles.css, app.js, assets/)
+│   │   ├── stores.py                      # Floor 1: 5 PC Storefronts & live CheapShark deal queries
+│   │   ├── hardware.py                    # Floor 2: Hardware CRUD + price update & history logging
+│   │   ├── watchlist.py                   # Target-price alert lifecycle & alerts_only filtering
+│   │   ├── predict.py                     # Phase 3: ML forecasting endpoint (/products/{id}/predict)
+│   │   └── currency.py                    # Phase 4: Live FX rates endpoint (/currency/rates)
+│   ├── schemas/                           # Pydantic v2 input/output contracts & validation rules
+│   ├── services/                          # CheapShark httpx client, ML engine & TTL FX currency service
+│   └── static/
+│       ├── index.html                     # Phase-5 dark gaming SPA dashboard
+│       ├── styles.css                     # Responsive dark-theme styling & modal layout
+│       ├── app.js                         # Client-side state, FX switcher & Chart.js rendering
+│       └── assets/
+│           ├── app_icon.ico               # Transparent MR brand icon & browser favicon
+│           ├── MR_logo_clean.png          # High-resolution MR branding crest
+│           ├── preview_deals.png          # UI preview: Floor 1 live game deals
+│           ├── preview_hardware.png       # UI preview: Floor 2 hardware catalog
+│           ├── preview_ml_forecast.png    # UI preview: Chart.js ML forecast modal
+│           └── preview_watchlist.png      # UI preview: Watchlist & price-drop alerts
 ├── data/
-│   └── gamedeal.db                  # Persistent SQLite database
-├── notebooks/                       # Exploratory data analysis & Kaggle GPU ingestion notebooks
-└── tests/
-    └── test_api.py                  # Phase 6: Automated end-to-end API test suite
+│   └── gamedeal.db                        # Persistent SQLite database
+├── notebooks/                             # Exploratory data analysis & Kaggle GPU ingestion notebooks
+├── tests/
+│   └── test_api.py                        # Phase 6: Automated end-to-end API test suite
+├── .gitignore                             # Excludes .venv/, caches, secrets & OS metadata
+├── README.md                              # Project overview, visual previews & quickstart guide
+├── TECHNICAL_REPORT.md                    # Deep-dive engineering report (this document)
+└── requirements.txt                       # Version-pinned Python dependencies
 ```
 
 ### 🔄 Request & Data Flow Pipeline
@@ -83,16 +97,16 @@ FastAPI Router (Pydantic Validation + Dependency Injection: get_db)
 
 Floor 1 avoids stale local game mirrors by querying CheapShark's public deals API asynchronously via `httpx`:
 
-* **Normalized 5-Store Mapping:** Exposes clean internal slugs (`steam`, `epic`, `gog`, `humble`, `fanatical`) mapped deterministically to upstream store IDs so clients never couple to third-party numeric identifiers.
-* **Server-Side Filtering & Currency Enrichment:** Supports title search, upper USD price caps, and sorting (`DealRating`, `Savings`, `Price`, `Metacritic`, `Title`) before enriching each deal with both converted prices (`sale_price`, `normal_price`) and canonical base USD values.
+- **Normalized 5-Store Mapping:** Exposes clean internal slugs (`steam`, `epic`, `gog`, `humble`, `fanatical`) mapped deterministically to upstream store IDs so clients never couple to third-party numeric identifiers.
+- **Server-Side Filtering & Currency Enrichment:** Supports title search, upper USD price caps, and sorting (`DealRating`, `Savings`, `Price`, `Metacritic`, `Title`) before enriching each deal with both converted prices (`sale_price`, `normal_price`) and canonical base USD values.
 
 ### 3.2 Floor 2 — Relational Schema & Watchlist Logic (`app/models/hardware.py`)
 
 Floor 2 persists structured hardware entities and chronological observations in SQLite via SQLAlchemy ORM:
 
-* **`HardwareProduct`:** Stores product metadata (`name`, `brand_slug`, `category`, `specs`), `normal_price_usd`, and `current_price_usd`, supporting full REST lifecycle (`POST`, `GET`, `PATCH /price`, `DELETE`).
-* **`PriceHistory`:** Maintains dated USD price snapshots (`recorded_date`, `price_usd`, `source`) seeded from both curated 5-brand peripherals and real historical **Kaggle GPU** datasets, and updated whenever prices change.
-* **`WatchlistItem`:** Links a tracked `product_id` to a user-defined `target_price_usd` and optional `note`. Alert status is computed deterministically on read:
+- **`HardwareProduct`:** Stores product metadata (`name`, `brand_slug`, `category`, `specs`), `normal_price_usd`, and `current_price_usd`, supporting full REST lifecycle (`POST`, `GET`, `PATCH /price`, `DELETE`).
+- **`PriceHistory`:** Maintains dated USD price snapshots (`recorded_date`, `price_usd`, `source`) seeded from both curated 5-brand peripherals and real historical **Kaggle GPU** datasets, and updated whenever prices change.
+- **`WatchlistItem`:** Links a tracked `product_id` to a user-defined `target_price_usd` and optional `note`. Alert status is computed deterministically on read:
 
 $$\text{alert\_triggered} = \mathbb{I}\big(\text{current\_price\_usd} \le \text{target\_price\_usd}\big)$$
 
@@ -125,9 +139,9 @@ Both models are benchmarked side-by-side on the chronological holdout window usi
 
 $$\text{MAE} = \frac{1}{n}\sum_{i=1}^{n} |y_i - \hat{y}_i|, \qquad \text{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n} (y_i - \hat{y}_i)^2}, \qquad R^2 = 1 - \frac{\sum_{i=1}^{n}(y_i - \hat{y}_i)^2}{\sum_{i=1}^{n}(y_i - \bar{y})^2}$$
 
-* **Explicit Mode Control:** Callers can request `model=linear`, `model=polynomial_deg2`, or `model=auto` (which selects whichever candidate achieved the lower holdout `RMSE`).
-* **Non-Negative Price Guardrail:** Forecasted USD points are clamped cleanly above zero so steep downward trends never produce economically impossible negative prices.
-* **Post-Inference Currency Conversion:** Models always fit and forecast in `USD` to keep scale stability across currencies; only final historical points, forecast curves, and error metrics are projected into the requested output currency (`USD`, `EUR`, or `IRR`).
+- **Explicit Mode Control:** Callers can request `model=linear`, `model=polynomial_deg2`, or `model=auto` (which selects whichever candidate achieved the lower holdout `RMSE`).
+- **Non-Negative Price Guardrail:** Forecasted USD points are clamped cleanly above zero so steep downward trends never produce economically impossible negative prices.
+- **Post-Inference Currency Conversion:** Models always fit and forecast in `USD` to keep scale stability across currencies; only final historical points, forecast curves, and error metrics are projected into the requested output currency (`USD`, `EUR`, or `IRR`).
 
 ---
 
@@ -135,10 +149,10 @@ $$\text{MAE} = \frac{1}{n}\sum_{i=1}^{n} |y_i - \hat{y}_i|, \qquad \text{RMSE} =
 
 To deliver responsive multi-currency browsing across Floor 1, Floor 2, Watchlist, and ML charts without hammering external FX APIs on every HTTP call, `app/services/currency.py` implements a lightweight **TTL-cached conversion layer**:
 
-* **Canonical Storage Rule:** Every write operation (`POST /hardware/products`, `PATCH /price`, `POST /watchlist`) accepts and persists canonical `USD`. This guarantees historical consistency even as exchange rates evolve daily.
-* **In-Memory TTL Cache:** Fetches live USD-based rates (`EUR`, `IRR`) from `open.er-api.com` and caches the rate table alongside an expiration timestamp (`expires_at`) and provenance tag (`source`, e.g., `live_open_er_api`).
-* **Graceful Degradation:** If the upstream FX provider times out or becomes temporarily unreachable, the service falls back safely to cached/fallback rates rather than failing user-facing endpoints with `502/503` errors.
-* **Currency-Aware Precision Formatting:** `USD` and `EUR` round to 2 decimal places (`0.01`), whereas `IRR` rounds to whole integers (`0` decimals) to eliminate meaningless fractional rial noise in both JSON payloads and UI cards.
+- **Canonical Storage Rule:** Every write operation (`POST /hardware/products`, `PATCH /price`, `POST /watchlist`) accepts and persists canonical `USD`. This guarantees historical consistency even as exchange rates evolve daily.
+- **In-Memory TTL Cache:** Fetches live USD-based rates (`EUR`, `IRR`) from `open.er-api.com` and caches the rate table alongside an expiration timestamp (`expires_at`) and provenance tag (`source`, e.g., `live_open_er_api`).
+- **Graceful Degradation:** If the upstream FX provider times out or becomes temporarily unreachable, the service falls back safely to cached/fallback rates rather than failing user-facing endpoints with `502/503` errors.
+- **Currency-Aware Precision Formatting:** `USD` and `EUR` round to 2 decimal places (`0.01`), whereas `IRR` rounds to whole integers (`0` decimals) to eliminate meaningless fractional rial noise in both JSON payloads and UI cards.
 
 ---
 
@@ -156,8 +170,8 @@ Phase 6 introduces a fast, self-contained `pytest` suite covering all six functi
 
 ### Key Isolation Patterns
 
-* **In-Memory SQLite with `StaticPool`:** An `autouse=True` fixture drops and recreates all SQLAlchemy tables on `sqlite:///:memory:` before each test and binds `app.dependency_overrides[get_db]`, ensuring zero side effects on `data/gamedeal.db`.
-* **Offline Deterministic FX Mocking:** The test fixture pre-warms `currency_service._RATE_CACHE` (`EUR=0.90`, `IRR=50000.0`, `source="test_mock"`) so CI/CD runs execute in ~3 seconds with zero external internet dependency.
+- **In-Memory SQLite with `StaticPool`:** An `autouse=True` fixture drops and recreates all SQLAlchemy tables on `sqlite:///:memory:` before each test and binds `app.dependency_overrides[get_db]`, ensuring zero side effects on `data/gamedeal.db`.
+- **Offline Deterministic FX Mocking:** The test fixture pre-warms `currency_service._RATE_CACHE` (`EUR=0.90`, `IRR=50000.0`, `source="test_mock"`) so CI/CD runs execute in ~3 seconds with zero external internet dependency.
 
 ---
 
@@ -175,6 +189,6 @@ Additional engineering trade-offs documented transparently:
 ---
 
 <div align="center">
-  <img src="app/static/assets/MR_logo_clean.jpg" alt="MR Logo" width="52" />
+  <img src="app/static/assets/MR_logo_clean.png" alt="MR Logo" width="52" />
   <p>Technical Documentation by <strong><a href="https://github.com/MikaelRadan">Amir Hossein Pourramzan</a></strong></p>
 </div>
