@@ -13,8 +13,10 @@
 [![Chart.js](https://img.shields.io/badge/Chart.js-Interactive-FF6384?style=flat&logo=chartdotjs&logoColor=white)](https://www.chartjs.org/)
 [![Pytest](https://img.shields.io/badge/Pytest-5%2F5%20Passing-10B981?style=flat&logo=pytest&logoColor=white)](tests/test_api.py)
 
-🚀 **Live Web Dashboard:** [MR RigRadar — Interactive Platform (`/ui`)](https://mr-rigradar.fastapicloud.dev/ui)  
+🚀 **Live Web Dashboard:** [MR RigRadar — Interactive Platform (`/ui`)](https://mr-rigradar.fastapicloud.dev/ui)
+
 📘 **Interactive API Docs:** [Swagger UI Documentation (`/docs`)](https://mr-rigradar.fastapicloud.dev/docs)
+
 📄 **Deep-Dive Documentation:** [Engineering & Technical Report (`TECHNICAL_REPORT.md`)](TECHNICAL_REPORT.md)
 
 ---
